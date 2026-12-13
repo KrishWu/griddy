@@ -81,5 +81,7 @@ az containerapp update -g griddy -n griddy-api \
 ## Deploying and rolling back
 
 Merging to `main` builds a new image but doesn't deploy it: run `deploy/azure/deploy.sh` (or
-`deploy/azure/deploy.sh <commit>` for a specific one). To fall back to Render, set `BACKEND_ORIGIN`
-back to `https://griddy-api.onrender.com` and run `scripts/deploy-frontend.sh`.
+`deploy/azure/deploy.sh <commit>` for a specific one). To fall back to Render (suspended since
+2026-12-13): resume the service in the Render dashboard, then set `BACKEND_ORIGIN` in
+`deploy/cloudflare-pages/wrangler.toml` back to `https://griddy-api.onrender.com` and merge; the
+frontend redeploys by itself.
