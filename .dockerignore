@@ -1,9 +1,10 @@
-# Build context for deploy/azure/Dockerfile: only backend/, data/ and ml/ go in, minus secrets,
-# virtualenvs, caches and the raw downloads that .gitignore already keeps local.
+# Build context for deploy/azure/Dockerfile: only backend/, data/, ml/ and the start script go in,
+# minus secrets, virtualenvs, caches and the raw downloads that .gitignore already keeps local.
 *
 !backend/
 !data/
 !ml/
+!deploy/azure/start.sh
 **/.env
 **/.venv/
 **/__pycache__/

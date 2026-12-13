@@ -13,7 +13,8 @@ if [[ $# -gt 0 ]]; then
   SHA="$(git -C "$ROOT" rev-parse "$1")"
 else
   # Same paths the workflow builds on, so the image for this commit exists.
-  SHA="$(git -C "$ROOT" log -1 --format=%H origin/main -- \
+  # --first-parent: on main the workflow runs for (and tags) the merge commit, not the PR's commits.
+  SHA="$(git -C "$ROOT" log -1 --first-parent --format=%H origin/main -- \
     backend data ml deploy/azure .dockerignore .github/workflows/backend-image.yml)"
 fi
 IMAGE="ghcr.io/krishwu/griddy-api:$SHA"
@@ -26,16 +27,21 @@ if [[ -z "$SECRET" ]]; then
 else
   # Switch the image and attach the login in one update: while no image used ghcr.io, Azure kept
   # the secret but dropped a registry entry set on its own.
-  BODY="$(az containerapp show -g "$RG" -n "$APP" --query properties.template -o json |
+  APP_URL="https://management.azure.com$(az containerapp show -g "$RG" -n "$APP" --query id -o tsv)?api-version=2026-01-01"
+  # Read and write the template with the same API version, so it has no fields that version rejects.
+  BODY="$(az rest --method get --url "$APP_URL" --query properties.template -o json |
     IMAGE="$IMAGE" SECRET="$SECRET" python3 -I -c '
 import json, os, sys
 template = json.load(sys.stdin)
-template["containers"][0]["image"] = os.environ["IMAGE"]
+container = template["containers"][0]
+container["image"] = os.environ["IMAGE"]
+# The image starts itself (deploy/azure/start.sh); drop any start command set in Azure.
+container.pop("command", None)
+container.pop("args", None)
 secret = os.environ["SECRET"]
 registry = {"server": "ghcr.io", "username": secret.removeprefix("ghcrio-"), "passwordSecretRef": secret}
 print(json.dumps({"properties": {"template": template, "configuration": {"registries": [registry]}}}))')"
-  APP_ID="$(az containerapp show -g "$RG" -n "$APP" --query id -o tsv)"
-  az rest --method patch --url "https://management.azure.com$APP_ID?api-version=2025-01-01" \
+  az rest --method patch --url "$APP_URL" \
     --headers Content-Type=application/json --body "$BODY" -o none
 fi
 
