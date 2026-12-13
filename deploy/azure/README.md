@@ -62,9 +62,21 @@ currently free, with at least a month's notice before that changes.
    the app's URL (`az containerapp show -g griddy -n griddy-api --query properties.configuration.ingress.fqdn`)
    and run `scripts/deploy-frontend.sh`.
 
-Optional, Earth Engine: store the service-account JSON key as a Container Apps secret, mount it as
-a file, and set `EE_SERVICE_ACCOUNT_KEY` to that path and `EE_PROJECT` to the project ID. Never
-commit the key.
+Optional, Earth Engine (satellite land cover, slope and overlays in Site Intelligence). The
+environment runs in express mode, which can't mount secrets as files, so the key goes in as a
+secret env var and the image's start script (`deploy/azure/start.sh`) writes it to the file
+`EE_SERVICE_ACCOUNT_KEY` names. Copy the service-account JSON key (Render keeps it as the secret
+file `ee-key.json`), then run this yourself; it checks the clipboard, stores the key and clears
+the clipboard, so the key never lands in a file or shell history:
+
+```bash
+pbpaste | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("type")=="service_account" and "private_key" in d' && az containerapp secret set -g griddy -n griddy-api --secrets "ee-key=$(pbpaste)" -o none && pbcopy < /dev/null && echo "Saved. Clipboard cleared."
+az containerapp update -g griddy -n griddy-api \
+  --set-env-vars EE_PROJECT=gridforge-512605 EE_SERVICE_ACCOUNT_KEY=/tmp/ee-key.json EE_KEY_JSON=secretref:ee-key
+```
+
+`/api/site/intel` then reports `"earth_engine": {"configured": true, "ready": true}` in its
+`extras`. Never commit the key.
 
 ## Deploying and rolling back
 

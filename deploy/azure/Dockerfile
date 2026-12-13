@@ -20,6 +20,9 @@ COPY backend/ backend/
 COPY ml/ ml/
 COPY data/ data/
 
+# Runs uvicorn; on Azure it first writes the Earth Engine key from its secret env var to a file.
+COPY --chmod=755 deploy/azure/start.sh /usr/local/bin/griddy-start
+
 WORKDIR /app/backend
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["griddy-start"]
