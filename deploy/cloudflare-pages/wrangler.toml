@@ -5,6 +5,6 @@ compatibility_date = "2026-10-01"
 
 [vars]
 # Where functions/api/[[path]].js forwards /api/*: the backend on Azure Container Apps
-# (deploy/azure/README.md). Fallback: https://griddy-api.onrender.com (render.yaml); from a
-# laptop: https://api.getgriddy.app (see README.md).
+# (deploy/azure/README.md). Fallbacks: https://griddy-api.onrender.com (render.yaml; suspended,
+# resume it in Render first) or a laptop at https://api.getgriddy.app (see README.md).
 BACKEND_ORIGIN = "https://griddy-api.nicestone-270f4ddc.westus2.azurecontainerapps.io"

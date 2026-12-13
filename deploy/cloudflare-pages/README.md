@@ -29,9 +29,10 @@ The backend runs on Azure Container Apps at
 https://griddy-api.nicestone-270f4ddc.westus2.azurecontainerapps.io (`deploy/azure/README.md`). It
 scales to zero after about 5 quiet minutes, so the first `/api` call after a quiet spell waits
 about 6 seconds. Merging to `main` builds its image, but `deploy/azure/deploy.sh` puts it live.
-Render (https://griddy-api.onrender.com, `render.yaml`) still redeploys from `main` and is the
-fallback: set `BACKEND_ORIGIN` back to it and redeploy. Its free plan sleeps after 15 minutes, and
-its bot check can block this proxy while it's asleep.
+The old Render backend (https://griddy-api.onrender.com, `render.yaml`) is suspended since
+2026-12-13. To fall back to it, resume the service in the Render dashboard, open its URL in a
+browser to wake it, then set `BACKEND_ORIGIN` back to it. Its free plan sleeps after 15 minutes,
+and its bot check can block this proxy while it's asleep.
 
 ## Starting a GitHub build from a terminal
 
