@@ -7,9 +7,12 @@ into `out/` here (Pages' GitHub builds only accept an output folder inside the r
 
 **Deploying the frontend.** Pages is connected to GitHub (`KrishWu/griddy`, root directory
 `deploy/cloudflare-pages`, build command `bash build.sh`). Automatic production deployments are
-off for now, so each merge to `main` shows up as an Idle production deployment. To put `main` live:
+on (Settings -> Builds -> Branch control, turned back on 2026-12-13), so each merge to `main`
+builds from GitHub and goes live by itself in a few minutes. While they were off (2026-10-24 to
+2026-12-13), each merge showed up as a skipped, Idle production deployment. To put `main` live by
+hand, for example if a build fails or automatic deployments are off again:
 
-- Cloudflare dashboard: Workers & Pages -> griddy -> Deployments -> the Idle entry -> ... ->
+- Cloudflare dashboard: Workers & Pages -> griddy -> Deployments -> the entry -> ... ->
   Retry deployment, which builds it from GitHub;
 - the Pages API from a terminal (below), the same GitHub build without the dashboard; this is
   the one coding agents can run; or
@@ -20,8 +23,7 @@ GitHub builds include the `/api` code: the PR previews for #31-#33 and the produ
 `5f5877a` (`5b59f56f`) all served `/api` on 2026-10-24. The first GitHub builds that day (`2c825c7`,
 and #28's preview) skipped it, so every `/api` call returned 404; the cause was never confirmed.
 After any production deploy, check that https://getgriddy.app/api/health returns 200, and roll back
-in the dashboard if it doesn't. Turning automatic production deployments back on (Settings ->
-Builds -> Branch control) makes every merge to `main` go live by itself.
+in the dashboard if it doesn't.
 
 The backend runs on Azure Container Apps at
 https://griddy-api.nicestone-270f4ddc.westus2.azurecontainerapps.io (`deploy/azure/README.md`). It
