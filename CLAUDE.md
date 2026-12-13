@@ -114,9 +114,11 @@ scripts/dev.sh      # backend on :8000, frontend on :3000 (frontend proxies /api
 ```
 
 The live app is https://getgriddy.app: the frontend is static files on Cloudflare Pages and
-the backend runs on Render. Render redeploys the backend after CI passes on `main`; the
-frontend is deployed separately (`deploy/cloudflare-pages/README.md`), so a merged frontend
-change isn't live until someone deploys it.
+the backend runs on Azure Container Apps. Neither goes live by itself when you merge: merging a
+backend change to `main` builds its image, but it isn't live until someone runs
+`deploy/azure/deploy.sh` (`deploy/azure/README.md`), and a merged frontend change isn't live
+until someone runs `scripts/deploy-frontend.sh` (`deploy/cloudflare-pages/README.md`). Render
+still redeploys the backend from `main` as a fallback.
 
 The frontend is Next.js 16 (APIs differ from older versions). Read
 `frontend/AGENTS.md` and the guides in `frontend/node_modules/next/dist/docs/` before
