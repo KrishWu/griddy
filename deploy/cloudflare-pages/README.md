@@ -23,9 +23,13 @@ After any production deploy, check that https://getgriddy.app/api/health returns
 in the dashboard if it doesn't. Turning automatic production deployments back on (Settings ->
 Builds -> Branch control) makes every merge to `main` go live by itself.
 
-The backend runs on Render at https://griddy-api.onrender.com (`render.yaml`,
-`deploy/render/README.md`). Its free plan sleeps after 15 minutes idle, so the first `/api`
-call after a quiet spell waits about a minute.
+The backend runs on Azure Container Apps at
+https://griddy-api.nicestone-270f4ddc.westus2.azurecontainerapps.io (`deploy/azure/README.md`). It
+scales to zero after about 5 quiet minutes, so the first `/api` call after a quiet spell waits
+about 6 seconds. Merging to `main` builds its image, but `deploy/azure/deploy.sh` puts it live.
+Render (https://griddy-api.onrender.com, `render.yaml`) still redeploys from `main` and is the
+fallback: set `BACKEND_ORIGIN` back to it and redeploy. Its free plan sleeps after 15 minutes, and
+its bot check can block this proxy while it's asleep.
 
 ## Starting a GitHub build from a terminal
 
